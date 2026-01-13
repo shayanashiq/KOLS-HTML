@@ -1,0 +1,3943 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KOLS Staking Platform - Complete Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=JetBrains+Mono:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --primary: #00FFD1;
+            --primary-dark: #00CCB8;
+            --secondary: #7B61FF;
+            --bg-dark: #0A0B0F;
+            --bg-card: #13151C;
+            --bg-card-hover: #1A1C26;
+            --text-primary: #FFFFFF;
+            --text-secondary: #9CA3B4;
+            --text-muted: #6B7280;
+            --success: #10B981;
+            --warning: #F59E0B;
+            --error: #EF4444;
+            --border: rgba(255, 255, 255, 0.08);
+            --glow: rgba(0, 255, 209, 0.2);
+            --purple-glow: rgba(123, 97, 255, 0.15);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Syne', sans-serif;
+            background: var(--bg-dark);
+            color: var(--text-primary);
+            line-height: 1.6;
+            overflow-x: hidden;
+            min-height: 100vh;
+            position: relative;
+        }
+
+        /* Animated Background */
+        .background-gradient {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            z-index: 0;
+            opacity: 0.4;
+            background: 
+                radial-gradient(circle at 20% 20%, var(--purple-glow) 0%, transparent 50%),
+                radial-gradient(circle at 80% 80%, var(--glow) 0%, transparent 50%),
+                radial-gradient(circle at 40% 60%, rgba(123, 97, 255, 0.1) 0%, transparent 50%);
+            animation: float 20s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            33% { transform: translate(30px, -30px) scale(1.1); }
+            66% { transform: translate(-20px, 20px) scale(0.9); }
+        }
+
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+            padding: 2rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Navigation */
+        .nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            padding: 1rem 2rem;
+            background: rgba(19, 21, 28, 0.6);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            animation: slideDown 0.8s ease-out;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+            align-items: center;
+        }
+
+        .nav-link {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.3s ease;
+            cursor: pointer;
+        }
+
+        .nav-link:hover,
+        .nav-link.active {
+            color: var(--primary);
+        }
+
+        .wallet-btn {
+            padding: 0.75rem 1.5rem;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            border: none;
+            border-radius: 12px;
+            color: var(--bg-dark);
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.3s ease;
+            font-family: 'Syne', sans-serif;
+        }
+
+        .wallet-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        /* Header */
+        .header {
+            margin-bottom: 3rem;
+            animation: slideDown 0.8s ease-out;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .header h1 {
+            font-size: clamp(2rem, 5vw, 3.5rem);
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 0.5rem;
+            letter-spacing: -0.02em;
+        }
+
+        .header p {
+            font-size: 1rem;
+            color: var(--text-secondary);
+            font-weight: 400;
+        }
+
+        .header-stats {
+            display: flex;
+            gap: 2rem;
+            align-items: center;
+        }
+
+        .header-stat {
+            text-align: right;
+        }
+
+        .header-stat-label {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .header-stat-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        /* Grid Layout */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+            animation: fadeInUp 0.8s ease-out 0.2s both;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Card Styles */
+        .card {
+            background: rgba(19, 21, 28, 0.6);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            padding: 2rem;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--primary), transparent);
+            opacity: 0;
+            transition: opacity 0.4s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-4px);
+            border-color: rgba(0, 255, 209, 0.3);
+            background: rgba(19, 21, 28, 0.8);
+        }
+
+        .card:hover::before {
+            opacity: 1;
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 1.5rem;
+        }
+
+        .card-title {
+            font-size: 0.875rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-secondary);
+        }
+
+        .card-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, rgba(0, 255, 209, 0.1), rgba(123, 97, 255, 0.1));
+            border: 1px solid rgba(0, 255, 209, 0.2);
+        }
+
+        .stat-value {
+            font-size: clamp(1.75rem, 3vw, 2.5rem);
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 0.5rem;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .stat-label {
+            font-size: 0.875rem;
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .stat-change {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.25rem;
+            font-size: 0.75rem;
+            padding: 0.25rem 0.5rem;
+            border-radius: 6px;
+            font-weight: 600;
+        }
+
+        .stat-change.positive {
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--success);
+        }
+
+        .stat-change.negative {
+            background: rgba(239, 68, 68, 0.1);
+            color: var(--error);
+        }
+
+        .currency {
+            color: var(--primary);
+            font-weight: 600;
+        }
+
+        /* Main Content Grid */
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+            animation: fadeInUp 0.8s ease-out 0.4s both;
+        }
+
+        .full-width {
+            grid-column: 1 / -1;
+        }
+
+        /* Chart Container */
+        .chart-container {
+            position: relative;
+            height: 300px;
+            margin-top: 1rem;
+        }
+
+        /* Wallet Section */
+        .wallet-section {
+            display: grid;
+            gap: 1rem;
+        }
+
+        .stake-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem;
+            background: rgba(0, 255, 209, 0.03);
+            border: 1px solid rgba(0, 255, 209, 0.1);
+            border-radius: 12px;
+            transition: all 0.3s ease;
+        }
+
+        .stake-info:hover {
+            background: rgba(0, 255, 209, 0.06);
+            transform: translateX(4px);
+        }
+
+        .stake-label {
+            color: var(--text-secondary);
+            font-size: 0.875rem;
+        }
+
+        .stake-value {
+            font-size: 1.25rem;
+            font-weight: 600;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .percentage {
+            color: var(--primary);
+            font-size: 1.5rem;
+        }
+
+        /* Input Section */
+        .input-group {
+            position: relative;
+            margin-bottom: 1.5rem;
+        }
+
+        .input-wrapper {
+            position: relative;
+            display: flex;
+            align-items: center;
+            background: rgba(10, 11, 15, 0.6);
+            border: 2px solid var(--border);
+            border-radius: 16px;
+            padding: 0.75rem 1.25rem;
+            transition: all 0.3s ease;
+        }
+
+        .input-wrapper:focus-within {
+            border-color: var(--primary);
+            background: rgba(10, 11, 15, 0.8);
+            box-shadow: 0 0 0 4px rgba(0, 255, 209, 0.1);
+        }
+
+        input[type="number"] {
+            background: none;
+            border: none;
+            color: var(--text-primary);
+            font-size: 1.5rem;
+            font-weight: 600;
+            font-family: 'JetBrains Mono', monospace;
+            width: 100%;
+            outline: none;
+        }
+
+        input[type="number"]::-webkit-inner-spin-button,
+        input[type="number"]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+
+        .input-currency {
+            color: var(--text-muted);
+            font-weight: 600;
+            margin-left: 0.5rem;
+        }
+
+        .input-hint {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            margin-top: 0.5rem;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .max-btn {
+            padding: 0.5rem 1rem;
+            background: rgba(0, 255, 209, 0.1);
+            border: 1px solid rgba(0, 255, 209, 0.3);
+            border-radius: 8px;
+            color: var(--primary);
+            font-weight: 600;
+            font-size: 0.75rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: 'Syne', sans-serif;
+        }
+
+        .max-btn:hover {
+            background: rgba(0, 255, 209, 0.2);
+        }
+
+        /* Buttons */
+        .btn {
+            width: 100%;
+            padding: 1rem 2rem;
+            border: none;
+            border-radius: 16px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+            font-family: 'Syne', sans-serif;
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.2);
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+
+        .btn:hover::before {
+            width: 300px;
+            height: 300px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: var(--bg-dark);
+            box-shadow: 0 10px 30px rgba(0, 255, 209, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 15px 40px rgba(0, 255, 209, 0.4);
+        }
+
+        .btn-primary:active {
+            transform: translateY(0);
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--text-primary);
+            border: 1px solid var(--border);
+            margin-bottom: 1rem;
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: var(--primary);
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 2px solid var(--border);
+            color: var(--text-primary);
+            margin-bottom: 1rem;
+        }
+
+        .btn-outline:hover {
+            border-color: var(--primary);
+            background: rgba(0, 255, 209, 0.05);
+        }
+
+        .btn span {
+            position: relative;
+            z-index: 1;
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* Features List */
+        .features {
+            list-style: none;
+            margin-top: 1.5rem;
+        }
+
+        .features li {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.75rem 0;
+            color: var(--text-secondary);
+            font-size: 0.875rem;
+        }
+
+        .features li::before {
+            content: '✓';
+            width: 20px;
+            height: 20px;
+            background: rgba(0, 255, 209, 0.1);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--primary);
+            font-weight: bold;
+            flex-shrink: 0;
+        }
+
+        /* Rewards Section */
+        .rewards-grid {
+            display: grid;
+            gap: 1rem;
+        }
+
+        .reward-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1.25rem;
+            background: rgba(0, 255, 209, 0.03);
+            border: 1px solid rgba(0, 255, 209, 0.1);
+            border-radius: 16px;
+            transition: all 0.3s ease;
+        }
+
+        .reward-item:hover {
+            background: rgba(0, 255, 209, 0.06);
+            border-color: rgba(0, 255, 209, 0.2);
+            transform: translateX(4px);
+        }
+
+        .reward-label {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+        }
+
+        .reward-value {
+            font-size: 1.125rem;
+            font-weight: 600;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        /* Status Badge */
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 1rem;
+            background: rgba(16, 185, 129, 0.1);
+            border: 1px solid rgba(16, 185, 129, 0.3);
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--success);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .status-badge::before {
+            content: '';
+            width: 6px;
+            height: 6px;
+            background: var(--success);
+            border-radius: 50%;
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.5; transform: scale(1.2); }
+        }
+
+        /* Transaction History */
+        .transaction-list {
+            display: grid;
+            gap: 0.75rem;
+            max-height: 400px;
+            overflow-y: auto;
+            padding-right: 0.5rem;
+        }
+
+        .transaction-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem;
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            transition: all 0.3s ease;
+        }
+
+        .transaction-item:hover {
+            background: rgba(255, 255, 255, 0.04);
+            border-color: rgba(0, 255, 209, 0.2);
+        }
+
+        .transaction-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .transaction-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+        }
+
+        .transaction-icon.stake {
+            background: rgba(0, 255, 209, 0.1);
+        }
+
+        .transaction-icon.unstake {
+            background: rgba(239, 68, 68, 0.1);
+        }
+
+        .transaction-icon.reward {
+            background: rgba(245, 158, 11, 0.1);
+        }
+
+        .transaction-details h4 {
+            font-size: 0.875rem;
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+
+        .transaction-details p {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+
+        .transaction-amount {
+            text-align: right;
+        }
+
+        .transaction-amount .amount {
+            font-size: 1rem;
+            font-weight: 600;
+            font-family: 'JetBrains Mono', monospace;
+            margin-bottom: 0.25rem;
+        }
+
+        .transaction-amount .time {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+
+        /* Leaderboard */
+        .leaderboard-list {
+            display: grid;
+            gap: 0.75rem;
+        }
+
+        .leaderboard-item {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1rem;
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            transition: all 0.3s ease;
+        }
+
+        .leaderboard-item:hover {
+            background: rgba(255, 255, 255, 0.04);
+            border-color: rgba(0, 255, 209, 0.2);
+        }
+
+        .leaderboard-rank {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 1.25rem;
+            background: linear-gradient(135deg, rgba(0, 255, 209, 0.1), rgba(123, 97, 255, 0.1));
+        }
+
+        .leaderboard-rank.top3 {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: var(--bg-dark);
+        }
+
+        .leaderboard-info {
+            flex: 1;
+        }
+
+        .leaderboard-info h4 {
+            font-size: 0.875rem;
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+
+        .leaderboard-info p {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+
+        .leaderboard-stake {
+            text-align: right;
+        }
+
+        .leaderboard-stake .amount {
+            font-size: 1rem;
+            font-weight: 600;
+            font-family: 'JetBrains Mono', monospace;
+            margin-bottom: 0.25rem;
+        }
+
+        .leaderboard-stake .share {
+            font-size: 0.75rem;
+            color: var(--primary);
+        }
+
+        /* Info Text */
+        .info-text {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            text-align: center;
+            margin-top: 1rem;
+            padding: 0.75rem;
+            background: rgba(123, 97, 255, 0.05);
+            border-radius: 12px;
+            border: 1px solid rgba(123, 97, 255, 0.1);
+        }
+
+        /* Tabs */
+        .tabs {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 1.5rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .tab {
+            padding: 1rem 1.5rem;
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border-bottom: 2px solid transparent;
+            font-family: 'Syne', sans-serif;
+        }
+
+        .tab:hover {
+            color: var(--text-primary);
+        }
+
+        .tab.active {
+            color: var(--primary);
+            border-bottom-color: var(--primary);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        /* APY Calculator */
+        .calculator-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+        }
+
+        .calculator-result {
+            padding: 2rem;
+            background: linear-gradient(135deg, rgba(0, 255, 209, 0.1), rgba(123, 97, 255, 0.1));
+            border: 1px solid rgba(0, 255, 209, 0.2);
+            border-radius: 16px;
+            text-align: center;
+        }
+
+        .calculator-result h3 {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+            margin-bottom: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .calculator-result .value {
+            font-size: 2.5rem;
+            font-weight: 700;
+            font-family: 'JetBrains Mono', monospace;
+            color: var(--primary);
+        }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .calculator-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .nav-links {
+                display: none;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 1rem;
+            }
+
+            .card {
+                padding: 1.5rem;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .header h1 {
+                font-size: 2rem;
+            }
+
+            .stat-value {
+                font-size: 1.75rem;
+            }
+            
+            .header-stats {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 1rem;
+            }
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 10px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--bg-dark);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: rgba(0, 255, 209, 0.3);
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(0, 255, 209, 0.5);
+        }
+
+        /* Hover Effects */
+        .hover-glow {
+            position: relative;
+        }
+
+        .hover-glow::after {
+            content: '';
+            position: absolute;
+            inset: -2px;
+            border-radius: 24px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            opacity: 0;
+            z-index: -1;
+            filter: blur(20px);
+            transition: opacity 0.4s ease;
+        }
+
+        .hover-glow:hover::after {
+            opacity: 0.3;
+        }
+
+        /* Progress Bar */
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 4px;
+            overflow: hidden;
+            margin-top: 0.5rem;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            border-radius: 4px;
+            transition: width 1s ease;
+        }
+
+        /* Coming Soon Cards */
+        .coming-soon-card {
+            padding: 2rem;
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .coming-soon-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(--primary), transparent);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .coming-soon-card:hover {
+            background: rgba(255, 255, 255, 0.04);
+            border-color: rgba(0, 255, 209, 0.2);
+            transform: translateY(-4px);
+        }
+
+        .coming-soon-card:hover::before {
+            opacity: 1;
+        }
+
+        .coming-soon-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .coming-soon-header h3 {
+            font-size: 1.125rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .coming-soon-icon {
+            font-size: 1.5rem;
+        }
+
+        /* Upline Section Styles */
+        .collapsible-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 2rem;
+            background: linear-gradient(135deg, rgba(0, 255, 209, 0.05), rgba(123, 97, 255, 0.05));
+            border-bottom: 1px solid var(--border);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .collapsible-header:hover {
+            background: linear-gradient(135deg, rgba(0, 255, 209, 0.08), rgba(123, 97, 255, 0.08));
+        }
+
+        .upline-icon {
+            width: 48px;
+            height: 48px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border-radius: 14px;
+            color: var(--bg-dark);
+        }
+
+        .expand-icon {
+            transition: transform 0.3s ease;
+        }
+
+        .expand-icon.rotated {
+            transform: rotate(180deg);
+        }
+
+        .collapsible-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.5s ease;
+        }
+
+        .collapsible-content.open {
+            max-height: 5000px;
+            padding: 2.5rem;
+        }
+
+        /* Upline Stat Cards */
+        .upline-stat-card {
+            padding: 1.75rem;
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .upline-stat-card:hover {
+            background: rgba(255, 255, 255, 0.04);
+            border-color: rgba(0, 255, 209, 0.2);
+            transform: translateY(-4px);
+        }
+
+        .upline-stat-icon {
+            font-size: 2rem;
+            margin-bottom: 0.75rem;
+        }
+
+        .upline-stat-label {
+            font-size: 0.875rem;
+            color: var(--text-muted);
+            margin-bottom: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            font-weight: 600;
+        }
+
+        .upline-stat-value {
+            font-size: 1.75rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            font-family: 'JetBrains Mono', monospace;
+            margin-bottom: 0.5rem;
+        }
+
+        .upline-stat-change {
+            font-size: 0.8125rem;
+            font-weight: 600;
+        }
+
+        .upline-stat-change.positive {
+            color: var(--success);
+        }
+
+        .upline-stat-change.negative {
+            color: var(--error);
+        }
+
+        /* Referral Link Section */
+        .referral-link-section {
+            padding: 2rem;
+            background: linear-gradient(135deg, rgba(0, 255, 209, 0.03), rgba(123, 97, 255, 0.03));
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            margin-bottom: 2rem;
+        }
+
+        .referral-badge {
+            padding: 0.5rem 1rem;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: var(--bg-dark);
+            font-size: 0.8125rem;
+            font-weight: 700;
+            border-radius: 10px;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .referral-input-group {
+            display: flex;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+        }
+
+        .referral-input {
+            flex: 1;
+            min-width: 300px;
+            padding: 1rem 1.5rem;
+            background: rgba(0, 0, 0, 0.3);
+            border: 2px solid var(--border);
+            border-radius: 14px;
+            color: var(--text-primary);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.9375rem;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+
+        .referral-input:focus {
+            border-color: var(--primary);
+            background: rgba(0, 0, 0, 0.4);
+        }
+
+        .btn-copy,
+        .btn-share {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 1rem 1.5rem;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            color: var(--text-primary);
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: 'Syne', sans-serif;
+            font-size: 0.9375rem;
+        }
+
+        .btn-copy:hover,
+        .btn-share:hover {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: var(--bg-dark);
+            transform: translateY(-2px);
+        }
+
+        /* Filter and Refresh Controls */
+        .filter-select {
+            padding: 0.75rem 1rem;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            color: var(--text-primary);
+            font-family: 'Syne', sans-serif;
+            font-size: 0.875rem;
+            cursor: pointer;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+
+        .filter-select:hover {
+            border-color: var(--primary);
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        .btn-refresh {
+            padding: 0.75rem;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            color: var(--text-primary);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .btn-refresh:hover {
+            background: var(--primary);
+            color: var(--bg-dark);
+            transform: rotate(180deg);
+        }
+
+        /* Upline Grid */
+        .upline-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 1.5rem;
+        }
+
+        /* Upline Member Cards */
+        .upline-member-card {
+            padding: 1.75rem;
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .upline-member-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--primary), transparent);
+            opacity: 0;
+            transition: opacity 0.4s ease;
+        }
+
+        .upline-member-card:hover {
+            background: rgba(255, 255, 255, 0.04);
+            border-color: rgba(0, 255, 209, 0.3);
+            transform: translateY(-6px);
+            box-shadow: 0 12px 40px rgba(0, 255, 209, 0.15);
+        }
+
+        .upline-member-card:hover::before {
+            opacity: 1;
+        }
+
+        /* Special Rank Styling */
+        .upline-member-card.rank-1 {
+            border-color: rgba(245, 158, 11, 0.4);
+        }
+
+        .upline-member-card.rank-1:hover {
+            border-color: rgba(245, 158, 11, 0.6);
+            box-shadow: 0 12px 40px rgba(245, 158, 11, 0.25);
+        }
+
+        .upline-member-card.rank-2 {
+            border-color: rgba(200, 200, 200, 0.4);
+        }
+
+        .upline-member-card.rank-3 {
+            border-color: rgba(205, 127, 50, 0.4);
+        }
+
+        /* Rank Badge */
+        .rank-badge {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            padding: 0.5rem 0.875rem;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            font-size: 0.8125rem;
+            font-weight: 700;
+            color: var(--text-secondary);
+            display: flex;
+            align-items: center;
+            gap: 0.375rem;
+        }
+
+        .rank-1-badge {
+            background: linear-gradient(135deg, #F59E0B, #EF4444);
+            color: white;
+            border: none;
+            box-shadow: 0 8px 24px rgba(245, 158, 11, 0.35);
+        }
+
+        .rank-2-badge {
+            background: linear-gradient(135deg, #C8C8C8, #9CA3AF);
+            color: white;
+            border: none;
+            box-shadow: 0 6px 20px rgba(156, 163, 175, 0.3);
+        }
+
+        .rank-3-badge {
+            background: linear-gradient(135deg, #CD7F32, #92400E);
+            color: white;
+            border: none;
+            box-shadow: 0 6px 20px rgba(205, 127, 50, 0.3);
+        }
+
+        /* Member Avatar */
+        .member-avatar {
+            width: 80px;
+            height: 80px;
+            margin: 0 auto 1rem;
+            border-radius: 50%;
+            overflow: hidden;
+            border: 3px solid var(--border);
+            transition: all 0.3s ease;
+        }
+
+        .upline-member-card:hover .member-avatar {
+            transform: scale(1.1);
+            border-color: var(--primary);
+            box-shadow: 0 8px 24px rgba(0, 255, 209, 0.3);
+        }
+
+        .rank-1 .member-avatar {
+            border-color: #F59E0B;
+        }
+
+        .rank-2 .member-avatar {
+            border-color: #C8C8C8;
+        }
+
+        .rank-3 .member-avatar {
+            border-color: #CD7F32;
+        }
+
+        /* Member Info */
+        .member-info {
+            text-align: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .member-name {
+            font-size: 1.125rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 0.375rem;
+        }
+
+        .member-address {
+            font-size: 0.8125rem;
+            color: var(--text-muted);
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        /* Member Stats */
+        .member-stats {
+            display: grid;
+            gap: 1rem;
+            padding-top: 1.5rem;
+            border-top: 1px solid var(--border);
+        }
+
+        .member-stat {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .stat-label {
+            font-size: 0.8125rem;
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+
+        .stat-value {
+            font-size: 0.9375rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        /* Responsive Upline */
+        @media (max-width: 768px) {
+            .upline-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .referral-input-group {
+                flex-direction: column;
+            }
+
+            .referral-input {
+                min-width: 100%;
+            }
+        }
+
+        /* Downline Section Styles */
+        .downline-icon {
+            width: 48px;
+            height: 48px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, var(--secondary), var(--primary));
+            border-radius: 14px;
+            color: white;
+        }
+
+        /* Network Overview */
+        .network-overview {
+            padding: 2rem;
+            background: linear-gradient(135deg, rgba(123, 97, 255, 0.05), rgba(0, 255, 209, 0.05));
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            margin-bottom: 2rem;
+        }
+
+        .overview-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+
+        .overview-header h3 {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .total-network {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 0.75rem 1.5rem;
+            background: rgba(0, 255, 209, 0.1);
+            border: 1px solid rgba(0, 255, 209, 0.2);
+            border-radius: 12px;
+        }
+
+        .total-network span:first-child {
+            color: var(--text-muted);
+            font-size: 0.875rem;
+            font-weight: 600;
+        }
+
+        .total-count {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary);
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        /* Level Stats Grid */
+        .level-stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .level-stat-card {
+            padding: 1.5rem;
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            transition: all 0.3s ease;
+        }
+
+        .level-stat-card:hover {
+            background: rgba(255, 255, 255, 0.04);
+            border-color: rgba(0, 255, 209, 0.2);
+            transform: translateY(-4px);
+        }
+
+        .level-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .level-label {
+            font-size: 0.875rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .level-badge {
+            padding: 0.25rem 0.625rem;
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 6px;
+            font-size: 0.6875rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .level-badge.direct {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: var(--bg-dark);
+        }
+
+        .level-count {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            font-family: 'JetBrains Mono', monospace;
+            margin-bottom: 0.75rem;
+        }
+
+        .level-bar {
+            height: 6px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 3px;
+            overflow: hidden;
+            margin-bottom: 1rem;
+        }
+
+        .level-bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            border-radius: 3px;
+            transition: width 1s ease;
+        }
+
+        .level-earnings {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.875rem;
+        }
+
+        .level-earnings span:first-child {
+            color: var(--text-muted);
+        }
+
+        .earnings-value {
+            font-weight: 700;
+            color: var(--primary);
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        /* Downline Tabs */
+        .downline-tabs {
+            display: flex;
+            gap: 0.75rem;
+            margin-bottom: 2rem;
+            overflow-x: auto;
+            padding-bottom: 0.5rem;
+        }
+
+        .downline-tab {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.875rem 1.5rem;
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            color: var(--text-secondary);
+            font-weight: 600;
+            font-family: 'Syne', sans-serif;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            white-space: nowrap;
+        }
+
+        .downline-tab:hover {
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--text-primary);
+        }
+
+        .downline-tab.active {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: var(--bg-dark);
+            border-color: transparent;
+        }
+
+        .tab-count {
+            padding: 0.25rem 0.625rem;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 6px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .downline-tab.active .tab-count {
+            background: rgba(0, 0, 0, 0.3);
+            color: var(--bg-dark);
+        }
+
+        /* Downline Controls */
+        .downline-controls {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .search-box {
+            flex: 1;
+            min-width: 300px;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.875rem 1.25rem;
+            background: rgba(0, 0, 0, 0.2);
+            border: 2px solid var(--border);
+            border-radius: 14px;
+            transition: all 0.3s ease;
+        }
+
+        .search-box:focus-within {
+            border-color: var(--primary);
+            background: rgba(0, 0, 0, 0.3);
+        }
+
+        .search-box svg {
+            color: var(--text-muted);
+        }
+
+        .search-input {
+            flex: 1;
+            background: none;
+            border: none;
+            color: var(--text-primary);
+            font-family: 'Syne', sans-serif;
+            font-size: 0.9375rem;
+            outline: none;
+        }
+
+        .search-input::placeholder {
+            color: var(--text-muted);
+        }
+
+        .filter-group {
+            display: flex;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+        }
+
+        .btn-export {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.875rem 1.25rem;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            color: var(--text-primary);
+            font-weight: 600;
+            font-family: 'Syne', sans-serif;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-export:hover {
+            background: var(--primary);
+            color: var(--bg-dark);
+        }
+
+        /* Downline Members List */
+        .downline-list {
+            display: grid;
+            gap: 1.25rem;
+        }
+
+        .downline-member {
+            padding: 1.75rem;
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            display: grid;
+            grid-template-columns: 1fr auto auto;
+            gap: 2rem;
+            align-items: center;
+            transition: all 0.3s ease;
+        }
+
+        .downline-member:hover {
+            background: rgba(255, 255, 255, 0.04);
+            border-color: rgba(0, 255, 209, 0.2);
+            transform: translateX(4px);
+        }
+
+        .member-main-info {
+            display: flex;
+            gap: 1.25rem;
+            align-items: center;
+        }
+
+        .member-avatar-small {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            overflow: hidden;
+            border: 2px solid var(--border);
+            flex-shrink: 0;
+        }
+
+        .member-details {
+            flex: 1;
+        }
+
+        .member-name-row {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .member-name-small {
+            font-size: 1rem;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .status-badge {
+            padding: 0.25rem 0.625rem;
+            border-radius: 6px;
+            font-size: 0.6875rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .status-badge.active {
+            background: rgba(16, 185, 129, 0.15);
+            color: var(--success);
+            border: 1px solid rgba(16, 185, 129, 0.3);
+        }
+
+        .status-badge.inactive {
+            background: rgba(107, 114, 128, 0.15);
+            color: var(--text-muted);
+            border: 1px solid rgba(107, 114, 128, 0.3);
+        }
+
+        .member-address-small {
+            font-size: 0.8125rem;
+            color: var(--text-muted);
+            font-family: 'JetBrains Mono', monospace;
+            margin-bottom: 0.375rem;
+        }
+
+        .member-joined {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+
+        .member-metrics {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1.5rem;
+        }
+
+        .metric-item {
+            text-align: center;
+        }
+
+        .metric-label {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            margin-bottom: 0.375rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            font-weight: 600;
+        }
+
+        .metric-value {
+            font-size: 0.9375rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .metric-value.commission {
+            color: var(--primary);
+        }
+
+        .performance-indicator {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.375rem;
+            padding: 0.375rem 0.75rem;
+            border-radius: 8px;
+            font-size: 0.75rem;
+            font-weight: 700;
+        }
+
+        .performance-indicator.excellent {
+            background: rgba(16, 185, 129, 0.15);
+            color: var(--success);
+        }
+
+        .performance-indicator.good {
+            background: rgba(0, 255, 209, 0.15);
+            color: var(--primary);
+        }
+
+        .performance-indicator.low {
+            background: rgba(245, 158, 11, 0.15);
+            color: var(--warning);
+        }
+
+        .performance-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: currentColor;
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        .btn-view-details {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.75rem 1.25rem;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            color: var(--text-primary);
+            font-weight: 600;
+            font-family: 'Syne', sans-serif;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            white-space: nowrap;
+        }
+
+        .btn-view-details:hover {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: var(--bg-dark);
+            border-color: transparent;
+        }
+
+        /* Pagination */
+        .pagination {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 2rem;
+            padding-top: 2rem;
+            border-top: 1px solid var(--border);
+        }
+
+        .pagination-btn {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.75rem 1.25rem;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            color: var(--text-primary);
+            font-weight: 600;
+            font-family: 'Syne', sans-serif;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .pagination-btn:hover:not(:disabled) {
+            background: rgba(255, 255, 255, 0.08);
+            border-color: var(--primary);
+        }
+
+        .pagination-btn:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+
+        .pagination-pages {
+            display: flex;
+            gap: 0.5rem;
+            align-items: center;
+        }
+
+        .pagination-page {
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            color: var(--text-secondary);
+            font-weight: 600;
+            font-family: 'Syne', sans-serif;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .pagination-page:hover {
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--text-primary);
+        }
+
+        .pagination-page.active {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: var(--bg-dark);
+            border-color: transparent;
+        }
+
+        .pagination-dots {
+            color: var(--text-muted);
+            padding: 0 0.5rem;
+        }
+
+        /* Responsive Downline */
+        @media (max-width: 1200px) {
+            .downline-member {
+                grid-template-columns: 1fr;
+                gap: 1.5rem;
+            }
+
+            .member-metrics {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .btn-view-details {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .level-stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .downline-controls {
+                flex-direction: column;
+            }
+
+            .search-box {
+                min-width: 100%;
+            }
+
+            .member-metrics {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .coming-soon-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+            background: linear-gradient(135deg, rgba(0, 255, 209, 0.1), rgba(123, 97, 255, 0.1));
+            border: 1px solid rgba(0, 255, 209, 0.2);
+        }
+
+        .coming-soon-card p {
+            color: var(--text-secondary);
+            line-height: 1.6;
+            font-size: 0.9375rem;
+        }
+
+        /* Rules Section */
+        .rules-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 2rem;
+            padding-bottom: 1.5rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .rules-header h2 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            color: var(--text-primary);
+        }
+
+        .rules-header p {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+        }
+
+        .rules-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, rgba(0, 255, 209, 0.1), rgba(123, 97, 255, 0.1));
+            border: 1px solid rgba(0, 255, 209, 0.2);
+        }
+
+        .rules-section {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 2rem;
+        }
+
+        .rules-title {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .rules-title span {
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .read-carefully-badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 0.5rem 1rem;
+            background: rgba(123, 97, 255, 0.1);
+            border: 1px solid rgba(123, 97, 255, 0.3);
+            border-radius: 8px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .rules-list {
+            display: grid;
+            gap: 0.75rem;
+        }
+
+        .rule-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 1rem;
+            padding: 0.75rem;
+            transition: all 0.3s ease;
+            border-radius: 8px;
+        }
+
+        .rule-item:hover {
+            background: rgba(0, 255, 209, 0.03);
+        }
+
+        .rule-item.rule-sub-item {
+            padding-left: 3rem;
+        }
+
+        .rule-icon {
+            width: 24px;
+            height: 24px;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(0, 255, 209, 0.1);
+            color: var(--primary);
+            font-weight: 600;
+            font-size: 0.875rem;
+            flex-shrink: 0;
+        }
+
+        .rule-icon.sub {
+            background: rgba(123, 97, 255, 0.1);
+            color: var(--secondary);
+        }
+
+        .rule-item p {
+            color: var(--text-secondary);
+            line-height: 1.6;
+            font-size: 0.9375rem;
+            margin: 0;
+        }
+
+        /* Responsive adjustments for new sections */
+        @media (max-width: 768px) {
+            .coming-soon-card {
+                padding: 1.5rem;
+            }
+
+            .rules-section {
+                padding: 1.5rem;
+            }
+
+            .rules-header {
+                flex-direction: column;
+                gap: 1rem;
+            }
+
+            .rule-item.rule-sub-item {
+                padding-left: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="background-gradient"></div>
+    
+    <div class="container">
+        <!-- Navigation -->
+        <nav class="nav">
+            <div class="logo">⚡ KOLS Staking</div>
+            <div class="nav-links">
+                <a href="#" class="nav-link active">Dashboard</a>
+                <a href="#" class="nav-link">Stake</a>
+                <a href="#" class="nav-link">Rewards</a>
+                <a href="#" class="nav-link">Analytics</a>
+            </div>
+            <button class="wallet-btn" onclick="connectWallet()">0x742d...35B2</button>
+        </nav>
+
+        <!-- Header -->
+        <header class="header">
+            <div class="header-content">
+                <div>
+                    <h1>Global Staking Overview</h1>
+                    <p>Real-time statistics and performance metrics</p>
+                </div>
+                <div class="header-stats">
+                    <div class="header-stat">
+                        <div class="header-stat-label">Current APY</div>
+                        <div class="header-stat-value" style="color: var(--success);">24.5%</div>
+                    </div>
+                    <div class="header-stat">
+                        <div class="header-stat-label">TVL</div>
+                        <div class="header-stat-value">$8.9M</div>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Stats Grid -->
+        <div class="stats-grid">
+            <div class="card hover-glow">
+                <div class="card-header">
+                    <span class="card-title">Total Stakers</span>
+                    <div class="card-icon">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                            <circle cx="9" cy="7" r="4"></circle>
+                            <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                            <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                        </svg>
+                    </div>
+                </div>
+                <div class="stat-value">1,247</div>
+                <div class="stat-label">
+                    Active Participants
+                    <span class="stat-change positive">↑ 8.2%</span>
+                </div>
+                <div style="margin-top: 1.5rem;">
+                    <div class="stake-info">
+                        <span class="stake-label">Active KOLS</span>
+                        <span class="stake-value">71,632</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card hover-glow">
+                <div class="card-header">
+                    <span class="card-title">Today's Revenue</span>
+                    <div class="card-icon">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
+                        </svg>
+                    </div>
+                </div>
+                <div class="stat-value">2,847 <span class="currency">USDT</span></div>
+                <div class="stat-label">
+                    Daily Distribution
+                    <span class="stat-change negative">↓ 2.1%</span>
+                </div>
+                <div style="margin-top: 1.5rem;">
+                    <div class="stake-info">
+                        <span class="stake-label">Yesterday</span>
+                        <span class="stake-value">3,125 <span class="currency">USDT</span></span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card hover-glow">
+                <div class="card-header">
+                    <span class="card-title">Weekly Revenue</span>
+                    <div class="card-icon">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <line x1="12" y1="2" x2="12" y2="6"></line>
+                            <line x1="12" y1="18" x2="12" y2="22"></line>
+                            <line x1="4.93" y1="4.93" x2="7.76" y2="7.76"></line>
+                            <line x1="16.24" y1="16.24" x2="19.07" y2="19.07"></line>
+                            <line x1="2" y1="12" x2="6" y2="12"></line>
+                            <line x1="18" y1="12" x2="22" y2="12"></line>
+                            <line x1="4.93" y1="19.07" x2="7.76" y2="16.24"></line>
+                            <line x1="16.24" y1="7.76" x2="19.07" y2="4.93"></line>
+                        </svg>
+                    </div>
+                </div>
+                <div class="stat-value">18,432 <span class="currency">USDT</span></div>
+                <div class="stat-label">
+                    This Week
+                    <span class="stat-change positive">↑ 12.4%</span>
+                </div>
+                <div style="margin-top: 1.5rem;">
+                    <div class="stake-info">
+                        <span class="stake-label">This Month</span>
+                        <span class="stake-value">76,234 <span class="currency">USDT</span></span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card hover-glow">
+                <div class="card-header">
+                    <span class="card-title">Total Rewards</span>
+                    <div class="card-icon">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="8" r="7"></circle>
+                            <polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"></polyline>
+                        </svg>
+                    </div>
+                </div>
+                <div class="stat-value">542,891 <span class="currency">USDT</span></div>
+                <div class="stat-label">
+                    Total Distributed
+                    <span class="stat-change positive">↑ 156.7%</span>
+                </div>
+                <div style="margin-top: 1.5rem;">
+                    <div class="stake-info">
+                        <span class="stake-label">Insurance Pool</span>
+                        <span class="stake-value">100 <span class="currency">USDT</span></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-grid">
+            <!-- My Wallet State -->
+            <div class="card hover-glow">
+                <div class="card-header">
+                    <span class="card-title">My Wallet State</span>
+                    <div class="status-badge">Active</div>
+                </div>
+
+                <div class="wallet-section">
+                    <div class="stake-info">
+                        <span class="stake-label">Active Stake</span>
+                        <span class="stake-value">2,450 <span class="currency">KOLS</span></span>
+                    </div>
+                    <div class="stake-info">
+                        <span class="stake-label">My Share</span>
+                        <span class="stake-value percentage">3.42%</span>
+                    </div>
+                    <div class="stake-info">
+                        <span class="stake-label">Pending Unstake</span>
+                        <span class="stake-value">0 <span class="currency">KOLS</span></span>
+                    </div>
+                    <div class="stake-info">
+                        <span class="stake-label">Unlock Time</span>
+                        <span class="stake-value" style="font-size: 1rem;">-</span>
+                    </div>
+                    <div class="stake-info">
+                        <span class="stake-label">Withdrawable Rewards</span>
+                        <span class="stake-value">127.84 <span class="currency">USDT</span></span>
+                    </div>
+                    <div class="stake-info">
+                        <span class="stake-label">Total Earnings</span>
+                        <span class="stake-value">1,456.32 <span class="currency">USDT</span></span>
+                    </div>
+                </div>
+
+                <div class="info-text">
+                    Net amount after 2% fee (factual amount you receive)
+                </div>
+            </div>
+
+            <!-- KOLS Staking -->
+            <div class="card hover-glow">
+                <div class="card-header">
+                    <span class="card-title">KOLS Staking</span>
+                    <div class="card-icon">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <polyline points="23 6 13.5 15.5 8.5 10.5 1 18"></polyline>
+                            <polyline points="17 6 23 6 23 12"></polyline>
+                        </svg>
+                    </div>
+                </div>
+
+                <div class="input-group">
+                    <div class="input-wrapper">
+                        <input type="number" id="stakeAmount" value="1000" min="1000" step="100">
+                        <button class="max-btn" onclick="setMaxAmount()">MAX</button>
+                        <span class="input-currency">KOLS</span>
+                    </div>
+                    <div class="input-hint">Minimum total stake: 1,000 KOLS per wallet</div>
+                </div>
+
+                <div style="margin-bottom: 1.5rem;">
+                    <div class="stake-info">
+                        <span class="stake-label">Your Balance</span>
+                        <span class="stake-value">15,789 <span class="currency">KOLS</span></span>
+                    </div>
+                    <div class="stake-info">
+                        <span class="stake-label">Est. Daily Rewards</span>
+                        <span class="stake-value">2.45 <span class="currency">USDT</span></span>
+                    </div>
+                    <div class="stake-info">
+                        <span class="stake-label">Est. Monthly Rewards</span>
+                        <span class="stake-value">73.50 <span class="currency">USDT</span></span>
+                    </div>
+                </div>
+
+                <button class="btn btn-primary" onclick="stakeTokens()">
+                    <span>💰 Stake Now</span>
+                </button>
+
+                <ul class="features">
+                    <li>Becomes active immediately</li>
+                    <li>Participates in reward distribution</li>
+                    <li>Earn daily USDT rewards</li>
+                    <li>7-day unstaking period</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Revenue Chart -->
+        <div class="card hover-glow full-width">
+            <div class="card-header">
+                <span class="card-title">Revenue Analytics</span>
+                <div class="tabs" style="border: none; margin: 0;">
+                    <button class="tab active" onclick="changeChartPeriod('7d')">7D</button>
+                    <button class="tab" onclick="changeChartPeriod('30d')">30D</button>
+                    <button class="tab" onclick="changeChartPeriod('90d')">90D</button>
+                    <button class="tab" onclick="changeChartPeriod('1y')">1Y</button>
+                </div>
+            </div>
+            <div class="chart-container">
+                <canvas id="revenueChart"></canvas>
+            </div>
+        </div>
+
+        <!-- Rewards & Actions -->
+        <div class="card hover-glow full-width">
+            <div class="card-header">
+                <span class="card-title">Rewards Management</span>
+                <div class="card-icon">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="8" r="7"></circle>
+                        <polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"></polyline>
+                    </svg>
+                </div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.5rem; margin-bottom: 2rem;">
+                <div>
+                    <button class="btn btn-primary" onclick="claimRewards()">
+                        <span>🎁 Claim Rewards</span>
+                    </button>
+                    <div class="info-text">
+                        Withdraw 127.84 USDT to your wallet
+                    </div>
+                </div>
+
+                <div>
+                    <button class="btn btn-secondary" onclick="requestUnstake()">
+                        <span>⏳ Request Unstake</span>
+                    </button>
+                    <div class="info-text">
+                        Move stake into 7-day pending period
+                    </div>
+                </div>
+
+                <div>
+                    <button class="btn btn-outline" onclick="withdrawUnstaked()" disabled>
+                        <span>💸 Withdraw Unstaked</span>
+                    </button>
+                    <div class="info-text">
+                        Available after 7-day lockup period
+                    </div>
+                </div>
+
+                <div>
+                    <button class="btn btn-outline" onclick="claimAndUnstake()">
+                        <span>⚡ Claim + Unstake</span>
+                    </button>
+                    <div class="info-text">
+                        Combined action in single transaction
+                    </div>
+                </div>
+            </div>
+
+            <div>
+                <h3 style="font-size: 0.875rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-secondary); margin-bottom: 1rem;">Fee Structure & Pool Status</h3>
+                <div class="rewards-grid">
+                    <div class="reward-item">
+                        <span class="reward-label">Contract USDT Balance</span>
+                        <span class="reward-value">12,456 <span class="currency">USDT</span></span>
+                    </div>
+                    <div class="reward-item">
+                        <span class="reward-label">Total User Net Withdrawals</span>
+                        <span class="reward-value">489,234 <span class="currency">USDT</span></span>
+                    </div>
+                    <div class="reward-item">
+                        <span class="reward-label">Redistribution Fee (1.8%) Total</span>
+                        <span class="reward-value">9,872 <span class="currency">USDT</span></span>
+                    </div>
+                    <div class="reward-item">
+                        <span class="reward-label">Insurance Fee (0.2%) Total</span>
+                        <span class="reward-value">1,097 <span class="currency">USDT</span></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Transaction History & Leaderboard -->
+        <div class="main-grid">
+            <!-- Transaction History -->
+            <div class="card hover-glow">
+                <div class="card-header">
+                    <span class="card-title">Recent Transactions</span>
+                    <div class="card-icon">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
+                        </svg>
+                    </div>
+                </div>
+
+                <div class="transaction-list">
+                    <div class="transaction-item">
+                        <div class="transaction-info">
+                            <div class="transaction-icon reward">💰</div>
+                            <div class="transaction-details">
+                                <h4>Reward Claimed</h4>
+                                <p>Transaction successful</p>
+                            </div>
+                        </div>
+                        <div class="transaction-amount">
+                            <div class="amount" style="color: var(--success);">+45.67 USDT</div>
+                            <div class="time">2 hours ago</div>
+                        </div>
+                    </div>
+
+                    <div class="transaction-item">
+                        <div class="transaction-info">
+                            <div class="transaction-icon stake">📈</div>
+                            <div class="transaction-details">
+                                <h4>Staked KOLS</h4>
+                                <p>Added to active stake</p>
+                            </div>
+                        </div>
+                        <div class="transaction-amount">
+                            <div class="amount">500 KOLS</div>
+                            <div class="time">1 day ago</div>
+                        </div>
+                    </div>
+
+                    <div class="transaction-item">
+                        <div class="transaction-info">
+                            <div class="transaction-icon reward">💰</div>
+                            <div class="transaction-details">
+                                <h4>Reward Claimed</h4>
+                                <p>Transaction successful</p>
+                            </div>
+                        </div>
+                        <div class="transaction-amount">
+                            <div class="amount" style="color: var(--success);">+82.14 USDT</div>
+                            <div class="time">3 days ago</div>
+                        </div>
+                    </div>
+
+                    <div class="transaction-item">
+                        <div class="transaction-info">
+                            <div class="transaction-icon stake">📈</div>
+                            <div class="transaction-details">
+                                <h4>Staked KOLS</h4>
+                                <p>Added to active stake</p>
+                            </div>
+                        </div>
+                        <div class="transaction-amount">
+                            <div class="amount">1,950 KOLS</div>
+                            <div class="time">5 days ago</div>
+                        </div>
+                    </div>
+
+                    <div class="transaction-item">
+                        <div class="transaction-info">
+                            <div class="transaction-icon unstake">📉</div>
+                            <div class="transaction-details">
+                                <h4>Unstake Requested</h4>
+                                <p>7-day lockup period</p>
+                            </div>
+                        </div>
+                        <div class="transaction-amount">
+                            <div class="amount">1,000 KOLS</div>
+                            <div class="time">12 days ago</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Leaderboard -->
+            <div class="card hover-glow">
+                <div class="card-header">
+                    <span class="card-title">Top Stakers</span>
+                    <div class="card-icon">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
+                            <circle cx="9" cy="7" r="4"></circle>
+                            <path d="M22 21v-2a4 4 0 0 0-3-3.87"></path>
+                            <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                        </svg>
+                    </div>
+                </div>
+
+                <div class="leaderboard-list">
+                    <div class="leaderboard-item">
+                        <div class="leaderboard-rank top3">1</div>
+                        <div class="leaderboard-info">
+                            <h4>0xA8F2...7B3D</h4>
+                            <p>Early Adopter</p>
+                        </div>
+                        <div class="leaderboard-stake">
+                            <div class="amount">8,456 KOLS</div>
+                            <div class="share">11.8%</div>
+                        </div>
+                    </div>
+
+                    <div class="leaderboard-item">
+                        <div class="leaderboard-rank top3">2</div>
+                        <div class="leaderboard-info">
+                            <h4>0x742D...35B2</h4>
+                            <p>You</p>
+                        </div>
+                        <div class="leaderboard-stake">
+                            <div class="amount">2,450 KOLS</div>
+                            <div class="share">3.4%</div>
+                        </div>
+                    </div>
+
+                    <div class="leaderboard-item">
+                        <div class="leaderboard-rank top3">3</div>
+                        <div class="leaderboard-info">
+                            <h4>0x3C9A...F2E1</h4>
+                            <p>Power Staker</p>
+                        </div>
+                        <div class="leaderboard-stake">
+                            <div class="amount">1,987 KOLS</div>
+                            <div class="share">2.8%</div>
+                        </div>
+                    </div>
+
+                    <div class="leaderboard-item">
+                        <div class="leaderboard-rank">4</div>
+                        <div class="leaderboard-info">
+                            <h4>0x9B2F...8C4A</h4>
+                            <p>Active Staker</p>
+                        </div>
+                        <div class="leaderboard-stake">
+                            <div class="amount">1,654 KOLS</div>
+                            <div class="share">2.3%</div>
+                        </div>
+                    </div>
+
+                    <div class="leaderboard-item">
+                        <div class="leaderboard-rank">5</div>
+                        <div class="leaderboard-info">
+                            <h4>0x5E7C...1D9B</h4>
+                            <p>Regular Staker</p>
+                        </div>
+                        <div class="leaderboard-stake">
+                            <div class="amount">1,432 KOLS</div>
+                            <div class="share">2.0%</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- APY Calculator -->
+        <div class="card hover-glow full-width">
+            <div class="card-header">
+                <span class="card-title">APY Calculator</span>
+                <div class="card-icon">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                        <line x1="3" y1="9" x2="21" y2="9"></line>
+                        <line x1="9" y1="21" x2="9" y2="9"></line>
+                    </svg>
+                </div>
+            </div>
+
+            <div class="calculator-grid">
+                <div>
+                    <div class="input-group">
+                        <label class="stake-label">Stake Amount (KOLS)</label>
+                        <div class="input-wrapper">
+                            <input type="number" id="calcAmount" value="5000" min="1000" step="100" oninput="calculateAPY()">
+                            <span class="input-currency">KOLS</span>
+                        </div>
+                    </div>
+
+                    <div class="input-group">
+                        <label class="stake-label">Staking Period</label>
+                        <div class="input-wrapper">
+                            <select id="calcPeriod" onchange="calculateAPY()" style="background: none; border: none; color: var(--text-primary); font-size: 1.25rem; font-weight: 600; width: 100%; outline: none; font-family: 'Syne', sans-serif;">
+                                <option value="30">1 Month</option>
+                                <option value="90">3 Months</option>
+                                <option value="180">6 Months</option>
+                                <option value="365" selected>1 Year</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <div style="display: grid; gap: 1rem;">
+                    <div class="calculator-result">
+                        <h3>Estimated Rewards</h3>
+                        <div class="value" id="estimatedRewards">1,225 USDT</div>
+                    </div>
+                    <div class="calculator-result">
+                        <h3>Total Value After Period</h3>
+                        <div class="value" id="totalValue">6,225 USDT</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="info-text">
+                Calculations are based on current APY of 24.5% and may vary with market conditions
+            </div>
+        </div>
+
+        <!-- Stats Summary -->
+        <div class="main-grid">
+            <div class="card hover-glow">
+                <div class="card-header">
+                    <span class="card-title">Staking Progress</span>
+                </div>
+                <div style="margin-bottom: 1.5rem;">
+                    <div class="stake-info">
+                        <span class="stake-label">Pool Utilization</span>
+                        <span class="stake-value">67.3%</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: 67.3%"></div>
+                    </div>
+                </div>
+                <div style="margin-bottom: 1.5rem;">
+                    <div class="stake-info">
+                        <span class="stake-label">Your Contribution</span>
+                        <span class="stake-value">3.42%</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: 3.42%"></div>
+                    </div>
+                </div>
+                <div>
+                    <div class="stake-info">
+                        <span class="stake-label">Reward Rate</span>
+                        <span class="stake-value">24.5%</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: 24.5%"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card hover-glow">
+                <div class="card-header">
+                    <span class="card-title">Network Stats</span>
+                </div>
+                <div class="wallet-section">
+                    <div class="stake-info">
+                        <span class="stake-label">Total Staked Value</span>
+                        <span class="stake-value">$8.9M</span>
+                    </div>
+                    <div class="stake-info">
+                        <span class="stake-label">24h Volume</span>
+                        <span class="stake-value">$234.5K</span>
+                    </div>
+                    <div class="stake-info">
+                        <span class="stake-label">Average Stake</span>
+                        <span class="stake-value">57.4 KOLS</span>
+                    </div>
+                    <div class="stake-info">
+                        <span class="stake-label">Network Fee</span>
+                        <span class="stake-value">2.0%</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Upline (Staking + Top 6) -->
+        <div class="card hover-glow full-width" style="margin-bottom: 2rem;">
+            <div class="collapsible-header" id="uplineHeader" onclick="toggleUpline()">
+                <div style="display: flex; align-items: center; gap: 1rem;">
+                    <div class="upline-icon">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                            <circle cx="9" cy="7" r="4"></circle>
+                            <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                            <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                        </svg>
+                    </div>
+                    <div>
+                        <h2 style="font-size: 1.5rem; font-weight: 700; margin-bottom: 0.25rem;">Upline (Staking + Top 6)</h2>
+                        <p style="color: var(--text-muted); font-size: 0.875rem;">Your referral network and top performers</p>
+                    </div>
+                </div>
+                <div class="expand-icon" id="uplineExpandIcon">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polyline points="6 9 12 15 18 9"></polyline>
+                    </svg>
+                </div>
+            </div>
+
+            <div class="collapsible-content" id="uplineContent">
+                <!-- My Referral Stats -->
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1.5rem; margin-bottom: 2rem;">
+                    <div class="upline-stat-card">
+                        <div class="upline-stat-icon">👤</div>
+                        <div class="upline-stat-label">Direct Referrals</div>
+                        <div class="upline-stat-value">12</div>
+                        <div class="upline-stat-change positive">+3 this month</div>
+                    </div>
+
+                    <div class="upline-stat-card">
+                        <div class="upline-stat-icon">🌐</div>
+                        <div class="upline-stat-label">Network Size</div>
+                        <div class="upline-stat-value">48</div>
+                        <div class="upline-stat-change positive">+8 this month</div>
+                    </div>
+
+                    <div class="upline-stat-card">
+                        <div class="upline-stat-icon">💰</div>
+                        <div class="upline-stat-label">Total Referral Rewards</div>
+                        <div class="upline-stat-value">342.5 <span style="font-size: 0.875rem; color: var(--primary);">USDT</span></div>
+                        <div class="upline-stat-change positive">+45.2 this week</div>
+                    </div>
+
+                    <div class="upline-stat-card">
+                        <div class="upline-stat-icon">📊</div>
+                        <div class="upline-stat-label">Network TVL</div>
+                        <div class="upline-stat-value">$127.5K</div>
+                        <div class="upline-stat-change positive">+$18.3K</div>
+                    </div>
+                </div>
+
+                <!-- Referral Link Section -->
+                <div class="referral-link-section">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+                        <div>
+                            <h3 style="font-size: 1.125rem; font-weight: 700; margin-bottom: 0.5rem;">Your Referral Link</h3>
+                            <p style="color: var(--text-muted); font-size: 0.875rem;">Share this link to earn 5% of referrals' staking rewards</p>
+                        </div>
+                        <div class="referral-badge">5% Commission</div>
+                    </div>
+
+                    <div class="referral-input-group">
+                        <input 
+                            type="text" 
+                            value="https://kols.app/stake?ref=0xA8F2...35B2" 
+                            readonly 
+                            class="referral-input"
+                            id="referralLink"
+                        />
+                        <button class="btn-copy" onclick="copyReferralLink()">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                            </svg>
+                            Copy Link
+                        </button>
+                        <button class="btn-share">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <circle cx="18" cy="5" r="3"></circle>
+                                <circle cx="6" cy="12" r="3"></circle>
+                                <circle cx="18" cy="19" r="3"></circle>
+                                <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line>
+                                <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
+                            </svg>
+                            Share
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Top 6 Upline Members -->
+                <div style="margin-top: 2.5rem;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+                        <h3 style="font-size: 1.25rem; font-weight: 700;">Top 6 Upline Members</h3>
+                        <div style="display: flex; gap: 0.75rem;">
+                            <select class="filter-select">
+                                <option>All Time</option>
+                                <option>This Month</option>
+                                <option>This Week</option>
+                            </select>
+                            <button class="btn-refresh" onclick="refreshUpline()">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <polyline points="23 4 23 10 17 10"></polyline>
+                                    <polyline points="1 20 1 14 7 14"></polyline>
+                                    <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="upline-grid">
+                        <!-- Rank 1 -->
+                        <div class="upline-member-card rank-1">
+                            <div class="rank-badge rank-1-badge">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                                    <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+                                </svg>
+                                #1
+                            </div>
+                            <div class="member-avatar">
+                                <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                                    <defs>
+                                        <linearGradient id="avatarGrad1" x1="0%" y1="0%" x2="100%" y2="100%">
+                                            <stop offset="0%" style="stop-color:#F59E0B;stop-opacity:1" />
+                                            <stop offset="100%" style="stop-color:#EF4444;stop-opacity:1" />
+                                        </linearGradient>
+                                    </defs>
+                                    <circle cx="50" cy="50" r="48" fill="url(#avatarGrad1)"/>
+                                    <text x="50" y="62" font-size="36" font-weight="bold" fill="white" text-anchor="middle">K</text>
+                                </svg>
+                            </div>
+                            <div class="member-info">
+                                <div class="member-name">KryptoKing</div>
+                                <div class="member-address">0xA8F2...35B2</div>
+                            </div>
+                            <div class="member-stats">
+                                <div class="member-stat">
+                                    <div class="stat-label">Staked</div>
+                                    <div class="stat-value">15,234 KOLS</div>
+                                </div>
+                                <div class="member-stat">
+                                    <div class="stat-label">Rewards Earned</div>
+                                    <div class="stat-value">1,847 USDT</div>
+                                </div>
+                                <div class="member-stat">
+                                    <div class="stat-label">Referrals</div>
+                                    <div class="stat-value">24</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Rank 2 -->
+                        <div class="upline-member-card rank-2">
+                            <div class="rank-badge rank-2-badge">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+                                    <circle cx="12" cy="12" r="10"/>
+                                </svg>
+                                #2
+                            </div>
+                            <div class="member-avatar">
+                                <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                                    <defs>
+                                        <linearGradient id="avatarGrad2" x1="0%" y1="0%" x2="100%" y2="100%">
+                                            <stop offset="0%" style="stop-color:#7B61FF;stop-opacity:1" />
+                                            <stop offset="100%" style="stop-color:#00FFD1;stop-opacity:1" />
+                                        </linearGradient>
+                                    </defs>
+                                    <circle cx="50" cy="50" r="48" fill="url(#avatarGrad2)"/>
+                                    <text x="50" y="62" font-size="36" font-weight="bold" fill="white" text-anchor="middle">S</text>
+                                </svg>
+                            </div>
+                            <div class="member-info">
+                                <div class="member-name">StakeMax</div>
+                                <div class="member-address">0x742D...1D9B</div>
+                            </div>
+                            <div class="member-stats">
+                                <div class="member-stat">
+                                    <div class="stat-label">Staked</div>
+                                    <div class="stat-value">12,891 KOLS</div>
+                                </div>
+                                <div class="member-stat">
+                                    <div class="stat-label">Rewards Earned</div>
+                                    <div class="stat-value">1,532 USDT</div>
+                                </div>
+                                <div class="member-stat">
+                                    <div class="stat-label">Referrals</div>
+                                    <div class="stat-value">19</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Rank 3 -->
+                        <div class="upline-member-card rank-3">
+                            <div class="rank-badge rank-3-badge">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+                                    <polygon points="12,2 15,9 22,10 17,15 18,22 12,19 6,22 7,15 2,10 9,9"/>
+                                </svg>
+                                #3
+                            </div>
+                            <div class="member-avatar">
+                                <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                                    <defs>
+                                        <linearGradient id="avatarGrad3" x1="0%" y1="0%" x2="100%" y2="100%">
+                                            <stop offset="0%" style="stop-color:#00FFD1;stop-opacity:1" />
+                                            <stop offset="100%" style="stop-color:#10B981;stop-opacity:1" />
+                                        </linearGradient>
+                                    </defs>
+                                    <circle cx="50" cy="50" r="48" fill="url(#avatarGrad3)"/>
+                                    <text x="50" y="62" font-size="36" font-weight="bold" fill="white" text-anchor="middle">D</text>
+                                </svg>
+                            </div>
+                            <div class="member-info">
+                                <div class="member-name">DiamondHands</div>
+                                <div class="member-address">0x9B2F...7F2E</div>
+                            </div>
+                            <div class="member-stats">
+                                <div class="member-stat">
+                                    <div class="stat-label">Staked</div>
+                                    <div class="stat-value">10,567 KOLS</div>
+                                </div>
+                                <div class="member-stat">
+                                    <div class="stat-label">Rewards Earned</div>
+                                    <div class="stat-value">1,289 USDT</div>
+                                </div>
+                                <div class="member-stat">
+                                    <div class="stat-label">Referrals</div>
+                                    <div class="stat-value">15</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Rank 4 -->
+                        <div class="upline-member-card">
+                            <div class="rank-badge">#4</div>
+                            <div class="member-avatar">
+                                <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                                    <circle cx="50" cy="50" r="48" fill="#7B61FF"/>
+                                    <text x="50" y="62" font-size="36" font-weight="bold" fill="white" text-anchor="middle">W</text>
+                                </svg>
+                            </div>
+                            <div class="member-info">
+                                <div class="member-name">WhaleWatcher</div>
+                                <div class="member-address">0x55d3...8A2C</div>
+                            </div>
+                            <div class="member-stats">
+                                <div class="member-stat">
+                                    <div class="stat-label">Staked</div>
+                                    <div class="stat-value">9,234 KOLS</div>
+                                </div>
+                                <div class="member-stat">
+                                    <div class="stat-label">Rewards Earned</div>
+                                    <div class="stat-value">1,087 USDT</div>
+                                </div>
+                                <div class="member-stat">
+                                    <div class="stat-label">Referrals</div>
+                                    <div class="stat-value">12</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Rank 5 -->
+                        <div class="upline-member-card">
+                            <div class="rank-badge">#5</div>
+                            <div class="member-avatar">
+                                <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                                    <circle cx="50" cy="50" r="48" fill="#00FFD1"/>
+                                    <text x="50" y="62" font-size="36" font-weight="bold" fill="#0A0B0F" text-anchor="middle">Y</text>
+                                </svg>
+                            </div>
+                            <div class="member-info">
+                                <div class="member-name">YieldFarmer</div>
+                                <div class="member-address">0x3C8B...4D1E</div>
+                            </div>
+                            <div class="member-stats">
+                                <div class="member-stat">
+                                    <div class="stat-label">Staked</div>
+                                    <div class="stat-value">8,756 KOLS</div>
+                                </div>
+                                <div class="member-stat">
+                                    <div class="stat-label">Rewards Earned</div>
+                                    <div class="stat-value">945 USDT</div>
+                                </div>
+                                <div class="member-stat">
+                                    <div class="stat-label">Referrals</div>
+                                    <div class="stat-value">10</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Rank 6 -->
+                        <div class="upline-member-card">
+                            <div class="rank-badge">#6</div>
+                            <div class="member-avatar">
+                                <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                                    <circle cx="50" cy="50" r="48" fill="#10B981"/>
+                                    <text x="50" y="62" font-size="36" font-weight="bold" fill="white" text-anchor="middle">H</text>
+                                </svg>
+                            </div>
+                            <div class="member-info">
+                                <div class="member-name">HodlQueen</div>
+                                <div class="member-address">0x6F7A...9B3F</div>
+                            </div>
+                            <div class="member-stats">
+                                <div class="member-stat">
+                                    <div class="stat-label">Staked</div>
+                                    <div class="stat-value">7,892 KOLS</div>
+                                </div>
+                                <div class="member-stat">
+                                    <div class="stat-label">Rewards Earned</div>
+                                    <div class="stat-value">876 USDT</div>
+                                </div>
+                                <div class="member-stat">
+                                    <div class="stat-label">Referrals</div>
+                                    <div class="stat-value">8</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Downline (My Network) -->
+        <div class="card hover-glow full-width" style="margin-bottom: 2rem;">
+            <div class="collapsible-header" id="downlineHeader" onclick="toggleDownline()">
+                <div style="display: flex; align-items: center; gap: 1rem;">
+                    <div class="downline-icon">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M12 5v14M5 12l7 7 7-7"></path>
+                        </svg>
+                    </div>
+                    <div>
+                        <h2 style="font-size: 1.5rem; font-weight: 700; margin-bottom: 0.25rem;">Downline (My Network)</h2>
+                        <p style="color: var(--text-muted); font-size: 0.875rem;">Your referral tree and network structure</p>
+                    </div>
+                </div>
+                <div class="expand-icon" id="downlineExpandIcon">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polyline points="6 9 12 15 18 9"></polyline>
+                    </svg>
+                </div>
+            </div>
+
+            <div class="collapsible-content" id="downlineContent">
+                <!-- Network Overview Stats -->
+                <div class="network-overview">
+                    <div class="overview-header">
+                        <h3>Network Overview</h3>
+                        <div class="total-network">
+                            <span>Total Network:</span>
+                            <span class="total-count">48</span>
+                        </div>
+                    </div>
+                    
+                    <div class="level-stats-grid">
+                        <div class="level-stat-card level-1">
+                            <div class="level-header">
+                                <span class="level-label">Level 1</span>
+                                <span class="level-badge direct">Direct</span>
+                            </div>
+                            <div class="level-count">12</div>
+                            <div class="level-bar">
+                                <div class="level-bar-fill" style="width: 100%"></div>
+                            </div>
+                            <div class="level-earnings">
+                                <span>Earnings:</span>
+                                <span class="earnings-value">127.5 USDT</span>
+                            </div>
+                        </div>
+
+                        <div class="level-stat-card level-2">
+                            <div class="level-header">
+                                <span class="level-label">Level 2</span>
+                                <span class="level-badge">Indirect</span>
+                            </div>
+                            <div class="level-count">18</div>
+                            <div class="level-bar">
+                                <div class="level-bar-fill" style="width: 75%"></div>
+                            </div>
+                            <div class="level-earnings">
+                                <span>Earnings:</span>
+                                <span class="earnings-value">89.3 USDT</span>
+                            </div>
+                        </div>
+
+                        <div class="level-stat-card level-3">
+                            <div class="level-header">
+                                <span class="level-label">Level 3</span>
+                                <span class="level-badge">Indirect</span>
+                            </div>
+                            <div class="level-count">11</div>
+                            <div class="level-bar">
+                                <div class="level-bar-fill" style="width: 46%"></div>
+                            </div>
+                            <div class="level-earnings">
+                                <span>Earnings:</span>
+                                <span class="earnings-value">56.8 USDT</span>
+                            </div>
+                        </div>
+
+                        <div class="level-stat-card level-4">
+                            <div class="level-header">
+                                <span class="level-label">Level 4</span>
+                                <span class="level-badge">Indirect</span>
+                            </div>
+                            <div class="level-count">7</div>
+                            <div class="level-bar">
+                                <div class="level-bar-fill" style="width: 29%"></div>
+                            </div>
+                            <div class="level-earnings">
+                                <span>Earnings:</span>
+                                <span class="earnings-value">34.2 USDT</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Level Tabs -->
+                <div class="downline-tabs">
+                    <button class="downline-tab active" onclick="switchDownlineLevel(1)">
+                        Level 1 <span class="tab-count">12</span>
+                    </button>
+                    <button class="downline-tab" onclick="switchDownlineLevel(2)">
+                        Level 2 <span class="tab-count">18</span>
+                    </button>
+                    <button class="downline-tab" onclick="switchDownlineLevel(3)">
+                        Level 3 <span class="tab-count">11</span>
+                    </button>
+                    <button class="downline-tab" onclick="switchDownlineLevel(4)">
+                        Level 4 <span class="tab-count">7</span>
+                    </button>
+                </div>
+
+                <!-- Search and Filter -->
+                <div class="downline-controls">
+                    <div class="search-box">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="11" cy="11" r="8"></circle>
+                            <path d="m21 21-4.35-4.35"></path>
+                        </svg>
+                        <input type="text" placeholder="Search by address or name..." class="search-input">
+                    </div>
+                    <div class="filter-group">
+                        <select class="filter-select">
+                            <option>All Status</option>
+                            <option>Active</option>
+                            <option>Inactive</option>
+                        </select>
+                        <select class="filter-select">
+                            <option>Sort by: Recent</option>
+                            <option>Sort by: Highest Stake</option>
+                            <option>Sort by: Most Referrals</option>
+                        </select>
+                        <button class="btn-export">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                                <polyline points="7 10 12 15 17 10"></polyline>
+                                <line x1="12" y1="15" x2="12" y2="3"></line>
+                            </svg>
+                            Export
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Downline Members List -->
+                <div class="downline-list">
+                    <!-- Member 1 -->
+                    <div class="downline-member">
+                        <div class="member-main-info">
+                            <div class="member-avatar-small">
+                                <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                                    <defs>
+                                        <linearGradient id="downAvatar1">
+                                            <stop offset="0%" style="stop-color:#00FFD1;stop-opacity:1" />
+                                            <stop offset="100%" style="stop-color:#7B61FF;stop-opacity:1" />
+                                        </linearGradient>
+                                    </defs>
+                                    <circle cx="50" cy="50" r="48" fill="url(#downAvatar1)"/>
+                                    <text x="50" y="62" font-size="40" font-weight="bold" fill="white" text-anchor="middle">A</text>
+                                </svg>
+                            </div>
+                            <div class="member-details">
+                                <div class="member-name-row">
+                                    <span class="member-name-small">AlphaTrader</span>
+                                    <div class="status-badge active">Active</div>
+                                </div>
+                                <div class="member-address-small">0xA1B2...C3D4</div>
+                                <div class="member-joined">Joined: Dec 15, 2024 • 28 days ago</div>
+                            </div>
+                        </div>
+                        <div class="member-metrics">
+                            <div class="metric-item">
+                                <div class="metric-label">Staked</div>
+                                <div class="metric-value">3,456 KOLS</div>
+                            </div>
+                            <div class="metric-item">
+                                <div class="metric-label">My Commission</div>
+                                <div class="metric-value commission">17.28 USDT</div>
+                            </div>
+                            <div class="metric-item">
+                                <div class="metric-label">Their Network</div>
+                                <div class="metric-value">8 members</div>
+                            </div>
+                            <div class="metric-item">
+                                <div class="metric-label">Performance</div>
+                                <div class="performance-indicator excellent">
+                                    <div class="performance-dot"></div>
+                                    Excellent
+                                </div>
+                            </div>
+                        </div>
+                        <button class="btn-view-details" onclick="viewMemberDetails(1)">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                                <circle cx="12" cy="12" r="3"></circle>
+                            </svg>
+                            View Details
+                        </button>
+                    </div>
+
+                    <!-- Member 2 -->
+                    <div class="downline-member">
+                        <div class="member-main-info">
+                            <div class="member-avatar-small">
+                                <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                                    <defs>
+                                        <linearGradient id="downAvatar2">
+                                            <stop offset="0%" style="stop-color:#7B61FF;stop-opacity:1" />
+                                            <stop offset="100%" style="stop-color:#00FFD1;stop-opacity:1" />
+                                        </linearGradient>
+                                    </defs>
+                                    <circle cx="50" cy="50" r="48" fill="url(#downAvatar2)"/>
+                                    <text x="50" y="62" font-size="40" font-weight="bold" fill="white" text-anchor="middle">B</text>
+                                </svg>
+                            </div>
+                            <div class="member-details">
+                                <div class="member-name-row">
+                                    <span class="member-name-small">BlockchainBull</span>
+                                    <div class="status-badge active">Active</div>
+                                </div>
+                                <div class="member-address-small">0x5E6F...7G8H</div>
+                                <div class="member-joined">Joined: Dec 20, 2024 • 23 days ago</div>
+                            </div>
+                        </div>
+                        <div class="member-metrics">
+                            <div class="metric-item">
+                                <div class="metric-label">Staked</div>
+                                <div class="metric-value">2,890 KOLS</div>
+                            </div>
+                            <div class="metric-item">
+                                <div class="metric-label">My Commission</div>
+                                <div class="metric-value commission">14.45 USDT</div>
+                            </div>
+                            <div class="metric-item">
+                                <div class="metric-label">Their Network</div>
+                                <div class="metric-value">6 members</div>
+                            </div>
+                            <div class="metric-item">
+                                <div class="metric-label">Performance</div>
+                                <div class="performance-indicator good">
+                                    <div class="performance-dot"></div>
+                                    Good
+                                </div>
+                            </div>
+                        </div>
+                        <button class="btn-view-details" onclick="viewMemberDetails(2)">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                                <circle cx="12" cy="12" r="3"></circle>
+                            </svg>
+                            View Details
+                        </button>
+                    </div>
+
+                    <!-- Member 3 -->
+                    <div class="downline-member">
+                        <div class="member-main-info">
+                            <div class="member-avatar-small">
+                                <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                                    <circle cx="50" cy="50" r="48" fill="#10B981"/>
+                                    <text x="50" y="62" font-size="40" font-weight="bold" fill="white" text-anchor="middle">C</text>
+                                </svg>
+                            </div>
+                            <div class="member-details">
+                                <div class="member-name-row">
+                                    <span class="member-name-small">CryptoChampion</span>
+                                    <div class="status-badge active">Active</div>
+                                </div>
+                                <div class="member-address-small">0x9I0J...K1L2</div>
+                                <div class="member-joined">Joined: Dec 25, 2024 • 18 days ago</div>
+                            </div>
+                        </div>
+                        <div class="member-metrics">
+                            <div class="metric-item">
+                                <div class="metric-label">Staked</div>
+                                <div class="metric-value">2,345 KOLS</div>
+                            </div>
+                            <div class="metric-item">
+                                <div class="metric-label">My Commission</div>
+                                <div class="metric-value commission">11.73 USDT</div>
+                            </div>
+                            <div class="metric-item">
+                                <div class="metric-label">Their Network</div>
+                                <div class="metric-value">5 members</div>
+                            </div>
+                            <div class="metric-item">
+                                <div class="metric-label">Performance</div>
+                                <div class="performance-indicator good">
+                                    <div class="performance-dot"></div>
+                                    Good
+                                </div>
+                            </div>
+                        </div>
+                        <button class="btn-view-details" onclick="viewMemberDetails(3)">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                                <circle cx="12" cy="12" r="3"></circle>
+                            </svg>
+                            View Details
+                        </button>
+                    </div>
+
+                    <!-- Member 4 -->
+                    <div class="downline-member">
+                        <div class="member-main-info">
+                            <div class="member-avatar-small">
+                                <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                                    <circle cx="50" cy="50" r="48" fill="#F59E0B"/>
+                                    <text x="50" y="62" font-size="40" font-weight="bold" fill="white" text-anchor="middle">D</text>
+                                </svg>
+                            </div>
+                            <div class="member-details">
+                                <div class="member-name-row">
+                                    <span class="member-name-small">DefiDegen</span>
+                                    <div class="status-badge inactive">Inactive</div>
+                                </div>
+                                <div class="member-address-small">0xM3N4...O5P6</div>
+                                <div class="member-joined">Joined: Nov 30, 2024 • 43 days ago</div>
+                            </div>
+                        </div>
+                        <div class="member-metrics">
+                            <div class="metric-item">
+                                <div class="metric-label">Staked</div>
+                                <div class="metric-value">1,234 KOLS</div>
+                            </div>
+                            <div class="metric-item">
+                                <div class="metric-label">My Commission</div>
+                                <div class="metric-value commission">6.17 USDT</div>
+                            </div>
+                            <div class="metric-item">
+                                <div class="metric-label">Their Network</div>
+                                <div class="metric-value">2 members</div>
+                            </div>
+                            <div class="metric-item">
+                                <div class="metric-label">Performance</div>
+                                <div class="performance-indicator low">
+                                    <div class="performance-dot"></div>
+                                    Low
+                                </div>
+                            </div>
+                        </div>
+                        <button class="btn-view-details" onclick="viewMemberDetails(4)">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                                <circle cx="12" cy="12" r="3"></circle>
+                            </svg>
+                            View Details
+                        </button>
+                    </div>
+
+                    <!-- Member 5 -->
+                    <div class="downline-member">
+                        <div class="member-main-info">
+                            <div class="member-avatar-small">
+                                <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                                    <defs>
+                                        <linearGradient id="downAvatar5">
+                                            <stop offset="0%" style="stop-color:#EF4444;stop-opacity:1" />
+                                            <stop offset="100%" style="stop-color:#F59E0B;stop-opacity:1" />
+                                        </linearGradient>
+                                    </defs>
+                                    <circle cx="50" cy="50" r="48" fill="url(#downAvatar5)"/>
+                                    <text x="50" y="62" font-size="40" font-weight="bold" fill="white" text-anchor="middle">E</text>
+                                </svg>
+                            </div>
+                            <div class="member-details">
+                                <div class="member-name-row">
+                                    <span class="member-name-small">EthereumEagle</span>
+                                    <div class="status-badge active">Active</div>
+                                </div>
+                                <div class="member-address-small">0xQ7R8...S9T0</div>
+                                <div class="member-joined">Joined: Jan 2, 2025 • 11 days ago</div>
+                            </div>
+                        </div>
+                        <div class="member-metrics">
+                            <div class="metric-item">
+                                <div class="metric-label">Staked</div>
+                                <div class="metric-value">4,123 KOLS</div>
+                            </div>
+                            <div class="metric-item">
+                                <div class="metric-label">My Commission</div>
+                                <div class="metric-value commission">20.62 USDT</div>
+                            </div>
+                            <div class="metric-item">
+                                <div class="metric-label">Their Network</div>
+                                <div class="metric-value">12 members</div>
+                            </div>
+                            <div class="metric-item">
+                                <div class="metric-label">Performance</div>
+                                <div class="performance-indicator excellent">
+                                    <div class="performance-dot"></div>
+                                    Excellent
+                                </div>
+                            </div>
+                        </div>
+                        <button class="btn-view-details" onclick="viewMemberDetails(5)">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                                <circle cx="12" cy="12" r="3"></circle>
+                            </svg>
+                            View Details
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Pagination -->
+                <div class="pagination">
+                    <button class="pagination-btn" disabled>
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <polyline points="15 18 9 12 15 6"></polyline>
+                        </svg>
+                        Previous
+                    </button>
+                    <div class="pagination-pages">
+                        <button class="pagination-page active">1</button>
+                        <button class="pagination-page">2</button>
+                        <button class="pagination-page">3</button>
+                        <span class="pagination-dots">...</span>
+                        <button class="pagination-page">8</button>
+                    </div>
+                    <button class="pagination-btn">
+                        Next
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <polyline points="9 18 15 12 9 6"></polyline>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- External DApp Revenue -->
+        <div class="card hover-glow full-width" style="margin-bottom: 2rem;">
+            <div class="card-header">
+                <span class="card-title">External DApp Revenue</span>
+                <div class="card-icon">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <line x1="2" y1="12" x2="22" y2="12"></line>
+                        <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+                    </svg>
+                </div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(350px, 1fr)); gap: 1.5rem;">
+                <div class="coming-soon-card">
+                    <div class="coming-soon-header">
+                        <h3>Coming Soon #1</h3>
+                        <div class="coming-soon-icon">✨</div>
+                    </div>
+                    <p>Live revenue data from external DApps will be displayed in this area.</p>
+                </div>
+
+                <div class="coming-soon-card">
+                    <div class="coming-soon-header">
+                        <h3>Coming Soon #2</h3>
+                        <div class="coming-soon-icon">⚡</div>
+                    </div>
+                    <p>Multiple external services will connect here to share real revenue streams.</p>
+                </div>
+
+                <div class="coming-soon-card">
+                    <div class="coming-soon-header">
+                        <h3>Coming Soon #3</h3>
+                        <div class="coming-soon-icon">✨</div>
+                    </div>
+                    <p>Performance of external projects will be reflected in near real-time.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Staking Contract Rules -->
+        <div class="card hover-glow full-width">
+            <div class="rules-header">
+                <div style="display: flex; align-items: center; gap: 1rem;">
+                    <div class="rules-icon">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                        </svg>
+                    </div>
+                    <div>
+                        <h2>Staking Contract Rules</h2>
+                        <p>Important guidelines for staking participation</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="rules-section">
+                <div class="rules-title">
+                    <div style="display: flex; align-items: center; gap: 0.75rem;">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="12" r="10"></circle>
+                            <line x1="12" y1="16" x2="12" y2="12"></line>
+                            <line x1="12" y1="8" x2="12.01" y2="8"></line>
+                        </svg>
+                        <span>KOLS Staking Rules</span>
+                    </div>
+                    <span class="read-carefully-badge">Read Carefully</span>
+                </div>
+
+                <div class="rules-list">
+                    <div class="rule-item">
+                        <div class="rule-icon">✓</div>
+                        <p>Minimum total stake is 1000 KOLS per wallet.</p>
+                    </div>
+
+                    <div class="rule-item">
+                        <div class="rule-icon">✓</div>
+                        <p>Staking becomes active immediately and participates in reward distribution.</p>
+                    </div>
+
+                    <div class="rule-item">
+                        <div class="rule-icon">✓</div>
+                        <p>Once you request unstake, your stake stops participating in rewards.</p>
+                    </div>
+
+                    <div class="rule-item">
+                        <div class="rule-icon">✓</div>
+                        <p>After requesting unstake, there is a 7-day lockup before withdrawal.</p>
+                    </div>
+
+                    <div class="rule-item">
+                        <div class="rule-icon">✓</div>
+                        <p>You cannot stake additional KOLS while in pending unstake state.</p>
+                    </div>
+
+                    <div class="rule-item">
+                        <div class="rule-icon">✓</div>
+                        <p>A 2% fee is applied on each reward claim:</p>
+                    </div>
+
+                    <div class="rule-item rule-sub-item">
+                        <div class="rule-icon sub">→</div>
+                        <p>1.8% is redistributed back to the staking pool</p>
+                    </div>
+
+                    <div class="rule-item rule-sub-item">
+                        <div class="rule-icon sub">→</div>
+                        <p>0.2% is allocated to the insurance pool</p>
+                    </div>
+
+                    <div class="rule-item">
+                        <div class="rule-icon">✓</div>
+                        <p>The insurance pool is capped at 100 USDT.</p>
+                    </div>
+
+                    <div class="rule-item">
+                        <div class="rule-icon">✓</div>
+                        <p>Any excess amount is automatically redistributed to all stakers.</p>
+                    </div>
+
+                    <div class="rule-item">
+                        <div class="rule-icon">✓</div>
+                        <p>External DApps will periodically send USDT to the pool,</p>
+                    </div>
+
+                    <div class="rule-item rule-sub-item">
+                        <div class="rule-icon sub">→</div>
+                        <p>which is then distributed to stakers in proportion to their share.</p>
+                    </div>
+
+                    <div class="rule-item">
+                        <div class="rule-icon">✓</div>
+                        <p>The contract is designed to operate in a non-custodial, decentralized manner</p>
+                    </div>
+
+                    <div class="rule-item rule-sub-item">
+                        <div class="rule-icon sub">→</div>
+                        <p>without centralized admin control over user funds.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div style="text-align: center; padding: 3rem 0 2rem; color: var(--text-muted);">
+            <p style="margin-bottom: 0.5rem;">© 2025 KOLS Staking Platform. All rights reserved.</p>
+            <p style="font-size: 0.875rem;">Decentralized, transparent, and secure staking infrastructure</p>
+        </div>
+    </div>
+
+    <script>
+        // Chart.js Configuration
+        const ctx = document.getElementById('revenueChart').getContext('2d');
+        const gradient = ctx.createLinearGradient(0, 0, 0, 300);
+        gradient.addColorStop(0, 'rgba(0, 255, 209, 0.3)');
+        gradient.addColorStop(1, 'rgba(0, 255, 209, 0)');
+
+        let revenueChart = new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+                datasets: [{
+                    label: 'Revenue (USDT)',
+                    data: [2340, 2890, 2567, 3125, 2847, 3456, 3100],
+                    borderColor: '#00FFD1',
+                    backgroundColor: gradient,
+                    borderWidth: 3,
+                    tension: 0.4,
+                    fill: true,
+                    pointRadius: 6,
+                    pointBackgroundColor: '#00FFD1',
+                    pointBorderColor: '#0A0B0F',
+                    pointBorderWidth: 2,
+                    pointHoverRadius: 8
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: false
+                    },
+                    tooltip: {
+                        backgroundColor: 'rgba(19, 21, 28, 0.95)',
+                        titleColor: '#9CA3B4',
+                        bodyColor: '#FFFFFF',
+                        borderColor: 'rgba(0, 255, 209, 0.3)',
+                        borderWidth: 1,
+                        padding: 12,
+                        displayColors: false,
+                        callbacks: {
+                            label: function(context) {
+                                return context.parsed.y.toLocaleString() + ' USDT';
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    x: {
+                        grid: {
+                            color: 'rgba(255, 255, 255, 0.05)',
+                            drawBorder: false
+                        },
+                        ticks: {
+                            color: '#9CA3B4'
+                        }
+                    },
+                    y: {
+                        grid: {
+                            color: 'rgba(255, 255, 255, 0.05)',
+                            drawBorder: false
+                        },
+                        ticks: {
+                            color: '#9CA3B4',
+                            callback: function(value) {
+                                return value.toLocaleString();
+                            }
+                        }
+                    }
+                },
+                interaction: {
+                    intersect: false,
+                    mode: 'index'
+                }
+            }
+        });
+
+        // Chart Period Change
+        function changeChartPeriod(period) {
+            const tabs = document.querySelectorAll('.tab');
+            tabs.forEach(tab => tab.classList.remove('active'));
+            event.target.classList.add('active');
+
+            let labels, data;
+            switch(period) {
+                case '7d':
+                    labels = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+                    data = [2340, 2890, 2567, 3125, 2847, 3456, 3100];
+                    break;
+                case '30d':
+                    labels = ['Week 1', 'Week 2', 'Week 3', 'Week 4'];
+                    data = [18432, 21567, 19876, 22345];
+                    break;
+                case '90d':
+                    labels = ['Month 1', 'Month 2', 'Month 3'];
+                    data = [76234, 82145, 89123];
+                    break;
+                case '1y':
+                    labels = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+                    data = [45000, 52000, 58000, 64000, 71000, 76234, 82000, 89123, 95000, 102000, 108000, 115000];
+                    break;
+            }
+
+            revenueChart.data.labels = labels;
+            revenueChart.data.datasets[0].data = data;
+            revenueChart.update();
+        }
+
+        // APY Calculator
+        function calculateAPY() {
+            const amount = parseFloat(document.getElementById('calcAmount').value) || 5000;
+            const period = parseInt(document.getElementById('calcPeriod').value) || 365;
+            const apy = 0.245; // 24.5%
+
+            const dailyRate = apy / 365;
+            const rewards = amount * dailyRate * period;
+            const total = amount + rewards;
+
+            document.getElementById('estimatedRewards').textContent = rewards.toFixed(0) + ' USDT';
+            document.getElementById('totalValue').textContent = total.toFixed(0) + ' USDT';
+        }
+
+        // Button Actions
+        function connectWallet() {
+            alert('Wallet connection feature - This would connect to MetaMask or WalletConnect');
+        }
+
+        function stakeTokens() {
+            const amount = document.getElementById('stakeAmount').value;
+            alert(`Staking ${amount} KOLS tokens. This would trigger a smart contract transaction.`);
+        }
+
+        function claimRewards() {
+            alert('Claiming 127.84 USDT rewards. This would trigger a smart contract transaction.');
+        }
+
+        function requestUnstake() {
+            alert('Requesting unstake. Your tokens will enter a 7-day lockup period.');
+        }
+
+        function withdrawUnstaked() {
+            alert('No unstaked tokens available for withdrawal.');
+        }
+
+        function claimAndUnstake() {
+            alert('This will claim your rewards and initiate unstaking in a single transaction.');
+        }
+
+        function setMaxAmount() {
+            document.getElementById('stakeAmount').value = 15789;
+        }
+
+        // Smooth number animations on load
+        document.addEventListener('DOMContentLoaded', () => {
+            calculateAPY();
+            
+            const statValues = document.querySelectorAll('.stat-value');
+            statValues.forEach(stat => {
+                const text = stat.textContent;
+                const numbers = text.match(/[\d,]+/g);
+                
+                if (numbers) {
+                    numbers.forEach(num => {
+                        const finalValue = parseInt(num.replace(/,/g, ''));
+                        if (!isNaN(finalValue) && finalValue > 100) {
+                            animateNumber(stat, 0, finalValue, 1500);
+                        }
+                    });
+                }
+            });
+        });
+
+        function animateNumber(element, start, end, duration) {
+            const range = end - start;
+            const increment = range / (duration / 16);
+            let current = start;
+
+            const timer = setInterval(() => {
+                current += increment;
+                if ((increment > 0 && current >= end) || (increment < 0 && current <= end)) {
+                    current = end;
+                    clearInterval(timer);
+                }
+                
+                const text = element.textContent;
+                const formatted = Math.floor(current).toLocaleString();
+                element.textContent = text.replace(/[\d,]+/, formatted);
+            }, 16);
+        }
+
+        // Input validation
+        const stakeInput = document.getElementById('stakeAmount');
+        stakeInput.addEventListener('input', (e) => {
+            const value = parseInt(e.target.value);
+            if (value < 1000) {
+                e.target.parentElement.style.borderColor = 'var(--error)';
+            } else {
+                e.target.parentElement.style.borderColor = '';
+            }
+        });
+
+        // Button ripple effect
+        document.querySelectorAll('.btn').forEach(btn => {
+            btn.addEventListener('click', function(e) {
+                const rect = this.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+                
+                const ripple = document.createElement('div');
+                ripple.style.cssText = `
+                    position: absolute;
+                    left: ${x}px;
+                    top: ${y}px;
+                    width: 0;
+                    height: 0;
+                    border-radius: 50%;
+                    background: rgba(255, 255, 255, 0.5);
+                    transform: translate(-50%, -50%);
+                    animation: ripple 0.6s ease-out;
+                `;
+                
+                this.appendChild(ripple);
+                setTimeout(() => ripple.remove(), 600);
+            });
+        });
+
+        // Add ripple animation
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes ripple {
+                to {
+                    width: 300px;
+                    height: 300px;
+                    opacity: 0;
+                }
+            }
+        `;
+        document.head.appendChild(style);
+
+        // Upline Section Toggle
+        function toggleUpline() {
+            const content = document.getElementById('uplineContent');
+            const icon = document.getElementById('uplineExpandIcon');
+            
+            if (content.classList.contains('open')) {
+                content.classList.remove('open');
+                icon.classList.remove('rotated');
+            } else {
+                content.classList.add('open');
+                icon.classList.add('rotated');
+            }
+        }
+
+        // Copy Referral Link
+        function copyReferralLink() {
+            const input = document.getElementById('referralLink');
+            input.select();
+            input.setSelectionRange(0, 99999);
+            
+            navigator.clipboard.writeText(input.value).then(() => {
+                // Show success feedback
+                const btn = event.target.closest('.btn-copy');
+                const originalText = btn.innerHTML;
+                btn.innerHTML = `
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polyline points="20 6 9 17 4 12"></polyline>
+                    </svg>
+                    Copied!
+                `;
+                
+                setTimeout(() => {
+                    btn.innerHTML = originalText;
+                }, 2000);
+            });
+        }
+
+        // Refresh Upline Data
+        function refreshUpline() {
+            const btn = event.target.closest('.btn-refresh');
+            btn.style.transform = 'rotate(360deg)';
+            
+            setTimeout(() => {
+                btn.style.transform = '';
+                // In a real app, fetch new data here
+                console.log('Refreshing upline data...');
+            }, 600);
+        }
+
+        // Auto-open Upline section on page load
+        window.addEventListener('load', () => {
+            const uplineContent = document.getElementById('uplineContent');
+            const uplineIcon = document.getElementById('uplineExpandIcon');
+            uplineContent.classList.add('open');
+            uplineIcon.classList.add('rotated');
+
+            // Also auto-open Downline section
+            const downlineContent = document.getElementById('downlineContent');
+            const downlineIcon = document.getElementById('downlineExpandIcon');
+            downlineContent.classList.add('open');
+            downlineIcon.classList.add('rotated');
+        });
+
+        // Downline Section Toggle
+        function toggleDownline() {
+            const content = document.getElementById('downlineContent');
+            const icon = document.getElementById('downlineExpandIcon');
+            
+            if (content.classList.contains('open')) {
+                content.classList.remove('open');
+                icon.classList.remove('rotated');
+            } else {
+                content.classList.add('open');
+                icon.classList.add('rotated');
+            }
+        }
+
+        // Switch Downline Level
+        function switchDownlineLevel(level) {
+            // Remove active class from all tabs
+            document.querySelectorAll('.downline-tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // Add active class to clicked tab
+            event.target.classList.add('active');
+            
+            // In a real app, this would fetch and display the selected level's members
+            console.log('Switched to Level', level);
+        }
+
+        // View Member Details
+        function viewMemberDetails(memberId) {
+            // In a real app, this would show a modal or navigate to member detail page
+            console.log('Viewing details for member', memberId);
+            alert('Member details would be shown here in a real application.');
+        }
+    </script>
+</body>
+</html>
